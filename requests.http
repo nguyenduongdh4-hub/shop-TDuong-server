@@ -1,0 +1,49 @@
+### Kiểm tra server
+GET http://localhost:4000/api/health
+
+### Lấy tất cả sản phẩm
+GET http://localhost:4000/api/products
+
+### Tìm kiếm theo tên và danh mục
+GET http://localhost:4000/api/products?keyword=quy&category=Bánh nướng
+
+### Lấy 1 sản phẩm
+GET http://localhost:4000/api/products/2
+
+### Thêm sản phẩm (mong đợi 201 Created)
+POST http://localhost:4000/api/products
+Content-Type: application/json
+
+{
+  "name": "Bánh sừng bò Croissant bơ Pháp",
+  "price": 55000,
+  "category": "Bánh nướng",
+  "stock": 18
+}
+
+### Thêm sản phẩm sai dữ liệu (mong đợi 400 Bad Request)
+POST http://localhost:4000/api/products
+Content-Type: application/json
+
+{
+  "name": "",
+  "price": -5
+}
+
+### Sửa sản phẩm
+PUT http://localhost:4000/api/products/1
+Content-Type: application/json
+
+{
+  "price": 129000,
+  "stock": 10
+}
+
+### Xóa sản phẩm (mong đợi 204 No Content)
+DELETE http://localhost:4000/api/products/6
+
+### Lấy lại sản phẩm đã xóa (mong đợi 404 Not Found)
+GET http://localhost:4000/api/products/6
+
+### Gọi đường dẫn không tồn tại (mong đợi 404 Not Found)
+GET http://localhost:4000/api/xyz
