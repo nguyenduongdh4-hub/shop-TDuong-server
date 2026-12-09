@@ -1,8 +1,8 @@
 -- ShopTDuong (ShopMini) – Thiết kế CSDL (MySQL 8 / MariaDB)
 SET NAMES utf8mb4;
-DROP DATABASE IF EXISTS shopmini;
-CREATE DATABASE shopmini CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE shopmini;
+DROP DATABASE IF EXISTS shoptduong;
+CREATE DATABASE shoptduong CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE shoptduong;
 
 CREATE TABLE categories (
   id   INT AUTO_INCREMENT PRIMARY KEY,

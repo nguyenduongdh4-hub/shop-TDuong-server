@@ -1,5 +1,5 @@
 // Buổi 5: dữ liệu tạm trong bộ nhớ cho tiệm bánh kẹo ShopTDuong. Tắt server là mất thay đổi.
-// Buổi 6 sẽ thay bằng CSDL MySQL (shopmini).
+// Buổi 6 sẽ thay bằng CSDL MySQL (shoptduong).
 export const products = [
   { id: 1, name: "Bánh quy bơ Đan Mạch", price: 135000, category: "Bánh nướng", stock: 15 },
   { id: 2, name: "Kẹo dẻo gấu trái cây", price: 45000, category: "Kẹo dẻo", stock: 24 },

@@ -1,16 +1,16 @@
-### Kiểm tra server
+### 1. Kiểm tra server còn sống
 GET http://localhost:4000/api/health
 
-### Lấy tất cả sản phẩm
+### 2. Lấy tất cả sản phẩm bánh kẹo
 GET http://localhost:4000/api/products
 
-### Tìm kiếm theo tên và danh mục
+### 3. Tìm kiếm theo tên và danh mục
 GET http://localhost:4000/api/products?keyword=quy&category=Bánh nướng
 
-### Lấy 1 sản phẩm
+### 4. Lấy chi tiết 1 sản phẩm
 GET http://localhost:4000/api/products/2
 
-### Thêm sản phẩm (mong đợi 201 Created)
+### 5. Thêm sản phẩm mới hợp lệ (mong đợi 201 Created)
 POST http://localhost:4000/api/products
 Content-Type: application/json
 
@@ -21,7 +21,7 @@ Content-Type: application/json
   "stock": 18
 }
 
-### Thêm sản phẩm sai dữ liệu (mong đợi 400 Bad Request)
+### 6. Thêm sản phẩm sai dữ liệu (mong đợi 400 Bad Request)
 POST http://localhost:4000/api/products
 Content-Type: application/json
 
@@ -30,7 +30,7 @@ Content-Type: application/json
   "price": -5
 }
 
-### Sửa sản phẩm
+### 7. Sửa sản phẩm hợp lệ (mong đợi 200 OK)
 PUT http://localhost:4000/api/products/1
 Content-Type: application/json
 
@@ -39,11 +39,38 @@ Content-Type: application/json
   "stock": 10
 }
 
-### Xóa sản phẩm (mong đợi 204 No Content)
+### 8. [BTVN 3] Sửa sản phẩm với price âm (mong đợi 400 Bad Request)
+PUT http://localhost:4000/api/products/1
+Content-Type: application/json
+
+{
+  "price": -1
+}
+
+### 9. [BTVN 1] Cập nhật riêng tồn kho hợp lệ (mong đợi 200 OK)
+PATCH http://localhost:4000/api/products/3/stock
+Content-Type: application/json
+
+{
+  "stock": 20
+}
+
+### 10. [BTVN 1] Cập nhật tồn kho âm (mong đợi 400 Bad Request)
+PATCH http://localhost:4000/api/products/3/stock
+Content-Type: application/json
+
+{
+  "stock": -5
+}
+
+### 11. [BTVN 2] Lấy danh sách tên danh mục không trùng (mong đợi 200 OK)
+GET http://localhost:4000/api/categories
+
+### 12. Xóa sản phẩm (mong đợi 204 No Content)
 DELETE http://localhost:4000/api/products/6
 
-### Lấy lại sản phẩm đã xóa (mong đợi 404 Not Found)
+### 13. Lấy lại sản phẩm đã xóa (mong đợi 404 Not Found)
 GET http://localhost:4000/api/products/6
 
-### Gọi đường dẫn không tồn tại (mong đợi 404 Not Found)
+### 14. Gọi đường dẫn không tồn tại (mong đợi 404 Not Found)
 GET http://localhost:4000/api/xyz

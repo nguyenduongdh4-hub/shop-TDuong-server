@@ -1,6 +1,6 @@
 -- ShopTDuong (ShopMini) – Dữ liệu mẫu: 4 danh mục và 12 sản phẩm bánh kẹo thủ công
 SET NAMES utf8mb4;
-USE shopmini;
+USE shoptduong;
 
 INSERT INTO categories (name) VALUES
   ('Bánh nướng'),

@@ -1,0 +1,50 @@
+// ShopTDuong (ShopMini) – Sơ đồ ERD cho dbdiagram.io (Dán trực tiếp tại https://dbdiagram.io/d)
+
+Project ShopTDuong {
+  database_type: 'MySQL'
+  Note: 'CSDL cửa hàng bánh ngọt & kẹo thủ công ShopTDuong (Lab 5 & Dự án cuối kỳ)'
+}
+
+Table categories {
+  id int [pk, increment]
+  name varchar(100) [not null, unique]
+}
+
+Table products {
+  id int [pk, increment]
+  name varchar(200) [not null]
+  price int [not null, note: 'VNĐ, không có phần lẻ']
+  image_url varchar(500)
+  description text
+  stock int [not null, default: 0]
+  category_id int [not null, ref: > categories.id]
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
+}
+
+Table users {
+  id int [pk, increment]
+  full_name varchar(100) [not null]
+  email varchar(150) [not null, unique]
+  password_hash varchar(255) [not null, note: 'Chỉ lưu mật khẩu đã băm']
+  role enum('customer', 'admin') [not null, default: 'customer']
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
+}
+
+Table orders {
+  id int [pk, increment]
+  user_id int [null, ref: > users.id]
+  customer_name varchar(100) [not null]
+  phone varchar(20) [not null]
+  address varchar(255) [not null]
+  total int [not null]
+  status enum('pending', 'confirmed', 'shipping', 'done', 'cancelled') [not null, default: 'pending']
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
+}
+
+Table order_items {
+  id int [pk, increment]
+  order_id int [not null, ref: > orders.id]
+  product_id int [not null, ref: > products.id]
+  quantity int [not null]
+  unit_price int [not null, note: 'Giá tại thời điểm mua']
+}
