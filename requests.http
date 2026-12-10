@@ -1,76 +1,145 @@
-### 1. Kiểm tra server còn sống
-GET http://localhost:4000/api/health
+@api = http://localhost:4000/api
 
-### 2. Lấy tất cả sản phẩm bánh kẹo
-GET http://localhost:4000/api/products
+### Kiểm tra server
+GET {{api}}/health
 
-### 3. Tìm kiếm theo tên và danh mục
-GET http://localhost:4000/api/products?keyword=quy&category=Bánh nướng
+### Danh mục (mong đợi 200, 4 danh mục)
+GET {{api}}/categories
 
-### 4. Lấy chi tiết 1 sản phẩm
-GET http://localhost:4000/api/products/2
+### Phân trang: 4 sản phẩm rẻ nhất (mong đợi 200, total: 12, totalPages: 3)
+GET {{api}}/products?page=1&limit=4&sort=price_asc
 
-### 5. Thêm sản phẩm mới hợp lệ (mong đợi 201 Created)
-POST http://localhost:4000/api/products
+### Tìm không phân biệt dấu: keo khớp "Kẹo..." (mong đợi 200, 3 sản phẩm)
+GET {{api}}/products?keyword=keo
+
+### Lọc theo danh mục Socola, giá giảm dần
+GET {{api}}/products?categoryId=3&sort=price_desc
+
+### Query sai (mong đợi 400, lỗi cho sort và page)
+GET {{api}}/products?sort=abc&page=0
+
+### Lấy 1 sản phẩm
+GET {{api}}/products/2
+
+### id không phải số (mong đợi 400)
+GET {{api}}/products/abc
+
+### Không có sản phẩm (mong đợi 404)
+GET {{api}}/products/999
+
+### Thêm sản phẩm hợp lệ (mong đợi 201)
+POST {{api}}/products
 Content-Type: application/json
 
 {
-  "name": "Bánh sừng bò Croissant bơ Pháp",
-  "price": 55000,
-  "category": "Bánh nướng",
-  "stock": 18
+  "name": "Bánh tart trứng Bồ Đào Nha",
+  "price": 25000,
+  "stock": 40,
+  "categoryId": 1,
+  "image": "/images/banh-quy-bo.jpg",
+  "description": "Vỏ bánh ngàn lớp giòn, nhân trứng sữa béo mịn nướng cháy mặt."
 }
 
-### 6. Thêm sản phẩm sai dữ liệu (mong đợi 400 Bad Request)
-POST http://localhost:4000/api/products
+### Thêm sai dữ liệu (mong đợi 400, ba lỗi: tên, giá, danh mục)
+POST {{api}}/products
 Content-Type: application/json
 
 {
-  "name": "",
-  "price": -5
-}
-
-### 7. Sửa sản phẩm hợp lệ (mong đợi 200 OK)
-PUT http://localhost:4000/api/products/1
-Content-Type: application/json
-
-{
-  "price": 129000,
-  "stock": 10
-}
-
-### 8. [BTVN 3] Sửa sản phẩm với price âm (mong đợi 400 Bad Request)
-PUT http://localhost:4000/api/products/1
-Content-Type: application/json
-
-{
+  "name": "A",
   "price": -1
 }
 
-### 9. [BTVN 1] Cập nhật riêng tồn kho hợp lệ (mong đợi 200 OK)
-PATCH http://localhost:4000/api/products/3/stock
+### Danh mục không tồn tại (mong đợi 400 "Dữ liệu tham chiếu không tồn tại")
+POST {{api}}/products
 Content-Type: application/json
 
 {
-  "stock": 20
+  "name": "Bánh thử",
+  "price": 10000,
+  "categoryId": 99
 }
 
-### 10. [BTVN 1] Cập nhật tồn kho âm (mong đợi 400 Bad Request)
-PATCH http://localhost:4000/api/products/3/stock
+### Sửa giá bánh quy bơ (mong đợi 200)
+PUT {{api}}/products/1
 Content-Type: application/json
 
 {
-  "stock": -5
+  "name": "Bánh quy bơ Đan Mạch",
+  "price": 140000,
+  "stock": 15,
+  "categoryId": 1,
+  "image": "/images/banh-quy-bo.jpg",
+  "description": "Hộp bánh quy bơ giòn tan nướng theo công thức Đan Mạch truyền thống."
 }
 
-### 11. [BTVN 2] Lấy danh sách tên danh mục không trùng (mong đợi 200 OK)
-GET http://localhost:4000/api/categories
+### Đặt hàng: 2 hộp bánh quy bơ + 1 bánh Castella (mong đợi 201, total = 2 x 140000 + 95000 = 375000)
+POST {{api}}/orders
+Content-Type: application/json
 
-### 12. Xóa sản phẩm (mong đợi 204 No Content)
-DELETE http://localhost:4000/api/products/6
+{
+  "customerName": "Nguyễn Văn An",
+  "phone": "0901234567",
+  "address": "12 Lê Lợi, Quận 1, TP.HCM",
+  "items": [
+    { "productId": 1, "quantity": 2 },
+    { "productId": 5, "quantity": 1 }
+  ]
+}
 
-### 13. Lấy lại sản phẩm đã xóa (mong đợi 404 Not Found)
-GET http://localhost:4000/api/products/6
+### Đặt quá tồn kho (mong đợi 409 "Thanh Socola đen 72% hạt phỉ" chỉ còn 10 sản phẩm)
+POST {{api}}/orders
+Content-Type: application/json
 
-### 14. Gọi đường dẫn không tồn tại (mong đợi 404 Not Found)
-GET http://localhost:4000/api/xyz
+{
+  "customerName": "Trần Thị Bình",
+  "phone": "0912345678",
+  "address": "45 Hai Bà Trưng, Hà Nội",
+  "items": [{ "productId": 9, "quantity": 50 }]
+}
+
+### Đơn hàng sai dữ liệu (mong đợi 400)
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "B",
+  "phone": "123",
+  "address": "HN",
+  "items": []
+}
+
+### Xem đơn hàng 1
+GET {{api}}/orders/1
+
+### Xóa sản phẩm đã có trong đơn (mong đợi 409)
+DELETE {{api}}/products/1
+
+### [BTVN] Danh sách đơn đang chờ
+GET {{api}}/orders?status=pending
+
+### [BTVN] Trạng thái không hợp lệ (mong đợi 400)
+GET {{api}}/orders?status=abc
+
+### [BTVN] Xác nhận đơn 1
+PATCH {{api}}/orders/1/status
+Content-Type: application/json
+
+{ "status": "confirmed" }
+
+### [BTVN] Hủy đơn 1: cộng lại tồn kho bánh quy bơ (+2) và Castella (+1)
+PATCH {{api}}/orders/1/status
+Content-Type: application/json
+
+{ "status": "cancelled" }
+
+### [BTVN] Kiểm tra tồn kho bánh quy bơ đã về 15
+GET {{api}}/products/1
+
+### [BTVN] Đổi trạng thái đơn đã hủy (mong đợi 409)
+PATCH {{api}}/orders/1/status
+Content-Type: application/json
+
+{ "status": "pending" }
+
+### Gọi đường dẫn không tồn tại (mong đợi 404)
+GET {{api}}/xyz

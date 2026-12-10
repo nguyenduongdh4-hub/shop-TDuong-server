@@ -1,6 +1,6 @@
-# ShopTDuong Server – Lab 5 (CSDL MySQL & REST API với Express)
+# ShopTDuong Server – Lab 6 (API trên MySQL: kiểm tra dữ liệu, xử lý lỗi, đặt hàng)
 
-Back-end REST API đầu tiên cho cửa hàng bánh ngọt & kẹo thủ công **ShopTDuong** (*học phần Công nghệ lập trình hiện đại – Buổi 5*).
+Back-end REST API cho cửa hàng bánh ngọt & kẹo thủ công **ShopTDuong** (*học phần Công nghệ lập trình hiện đại – Buổi 5, 6*), đọc/ghi MySQL thật qua `mysql2`, kiểm tra dữ liệu bằng `zod`, đặt hàng trừ tồn kho bằng transaction.
 
 ## Cấu trúc thư mục
 
@@ -14,20 +14,21 @@ shop-TDuong-server/
 │   ├── erd_shoptduong.png       # Hình vẽ sơ đồ ERD 5 bảng CSDL ShopTDuong
 │   └── ERD_VA_API_SHOPTDUONG.md # Đặc tả ERD & Bảng danh sách REST API (BTVN 4)
 ├── src/
-│   ├── controllers/
-│   │   ├── category.controller.js # BTVN 2: Xử lý GET /api/categories
-│   │   └── product.controller.js  # CRUD sản phẩm + BTVN 1 (PATCH stock) + BTVN 3 (validate PUT)
-│   ├── data/
-│   │   └── products.js            # Dữ liệu sản phẩm tạm trong bộ nhớ (Buổi 5)
-│   ├── routes/
-│   │   ├── category.routes.js
-│   │   └── product.routes.js
-│   ├── app.js                     # Cấu hình Express, CORS, JSON middleware, routes, 404
-│   └── server.js                  # Khởi chạy HTTP server tại cổng PORT
-├── .env.example
+│   ├── config/db.js               # Pool kết nối MySQL (cấu hình từ .env)
+│   ├── models/                    # Nơi duy nhất viết SQL (product, category, order)
+│   ├── validators/                # Schema zod cho body, query, :id, đơn hàng
+│   ├── middlewares/
+│   │   ├── validate.js            # Kiểm tra dữ liệu, trả 400 kèm danh sách errors
+│   │   └── errorHandler.js        # 404 và xử lý lỗi chung (400/404/409/500)
+│   ├── controllers/               # product, category, order
+│   ├── routes/                    # /api/products, /api/categories, /api/orders
+│   ├── utils/HttpError.js         # Lỗi kèm mã HTTP
+│   ├── app.js                     # Cấu hình Express, routes, middleware lỗi
+│   └── server.js                  # Thử kết nối MySQL rồi mở cổng PORT
+├── .env.example                   # Các biến cần có (PORT, DB_*), không chứa mật khẩu thật
 ├── .gitignore
 ├── package.json
-└── requests.http                  # Bộ 14 kịch bản kiểm thử REST Client trong VS Code
+└── requests.http                  # Kịch bản kiểm thử REST Client trong VS Code
 ```
 
 ## Hướng dẫn khởi chạy
@@ -38,11 +39,11 @@ shop-TDuong-server/
 
 2. **Chạy máy chủ Express:**
    ```bash
-   cp .env.example .env
+   cp .env.example .env   # sửa DB_PASSWORD theo máy (XAMPP để trống)
    npm install
    npm run dev
    ```
-   Server mặc định lắng nghe tại `http://localhost:4000`.
+   Terminal in `Đã kết nối MySQL: shoptduong`, server lắng nghe tại `http://localhost:4000`.
 
 3. **Kiểm thử API:**
    - Mở tệp `requests.http` bằng extension **REST Client** trong VS Code và bấm `Send Request` trên từng mục.
