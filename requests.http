@@ -15,6 +15,9 @@ GET {{api}}/products?page=1&limit=4&sort=price_asc
 ### Tìm không phân biệt dấu: keo khớp "Kẹo..." (mong đợi 200)
 GET {{api}}/products?keyword=keo
 
+### Chỉ sản phẩm còn hàng (mong đợi 200, mọi stock > 0)
+GET {{api}}/products?inStock=true
+
 ### Query sai (mong đợi 400)
 GET {{api}}/products?sort=abc&page=0
 
@@ -127,6 +130,34 @@ Content-Type: application/json
   "image": "/images/banh-quy-bo.jpg",
   "description": "Hộp bánh quy bơ giòn tan nướng theo công thức Đan Mạch truyền thống."
 }
+
+### BTVN Lab 5: admin chỉ sửa tồn kho (mong đợi 200, stock: 15)
+PATCH {{api}}/products/1/stock
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{ "stock": 15 }
+
+### Sửa tồn kho số âm (mong đợi 400)
+PATCH {{api}}/products/1/stock
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{ "stock": -1 }
+
+### Sửa tồn kho kèm trường khác (mong đợi 400)
+PATCH {{api}}/products/1/stock
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{ "stock": 5, "price": 1 }
+
+### Khách thường sửa tồn kho (mong đợi 403)
+PATCH {{api}}/products/1/stock
+Authorization: Bearer {{loginAn.response.body.token}}
+Content-Type: application/json
+
+{ "stock": 5 }
 
 ############ ĐƠN HÀNG: phải đăng nhập ############
 

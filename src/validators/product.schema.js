@@ -9,9 +9,15 @@ export const productSchema = z.object({
   description: z.string().trim().max(2000).default(""),
 });
 
+// BTVN Lab 5: chỉ nhận đúng { "stock": số }, thừa trường khác cũng báo 400
+export const stockSchema = z.strictObject({
+  stock: z.number({ error: "stock phải là số" }).int("stock phải là số nguyên").min(0, "Tồn kho không được âm"),
+});
+
 export const productQuerySchema = z.object({
   keyword: z.string().trim().optional(),
   categoryId: z.coerce.number().int().positive().optional(),
+  inStock: z.stringbool().optional(),
   sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(12),

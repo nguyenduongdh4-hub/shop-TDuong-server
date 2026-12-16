@@ -15,7 +15,9 @@ export async function create({ customerName, phone, address, items, userId = nul
 
     let total = 0;
     const lines = [];
-    for (const { productId, quantity } of items) {
+    // Khóa theo thứ tự id tăng dần: hai đơn cùng lúc không chờ khóa của nhau (deadlock)
+    const sorted = [...items].sort((a, b) => a.productId - b.productId);
+    for (const { productId, quantity } of sorted) {
       // FOR UPDATE: khóa dòng sản phẩm cho tới khi commit, tránh hai người mua cùng lúc
       const [rows] = await conn.query(
         "SELECT id, name, price, stock FROM products WHERE id = ? FOR UPDATE",
@@ -42,7 +44,14 @@ export async function create({ customerName, phone, address, items, userId = nul
         "INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)",
         [orderId, line.id, line.quantity, line.price]
       );
-      await conn.query("UPDATE products SET stock = stock - ? WHERE id = ?", [line.quantity, line.id]);
+      // Chỉ trừ khi còn đủ: chặn cả trường hợp một sản phẩm lặp hai dòng trong cùng đơn
+      const [upd] = await conn.query(
+        "UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?",
+        [line.quantity, line.id, line.quantity]
+      );
+      if (upd.affectedRows === 0) {
+        throw new HttpError(409, `"${line.name}" chỉ còn ${line.stock} sản phẩm`);
+      }
     }
 
     await conn.commit();

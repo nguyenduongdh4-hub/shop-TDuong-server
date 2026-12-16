@@ -23,6 +23,12 @@ export async function update(req, res) {
   res.json(product);
 }
 
+export async function updateStock(req, res) {
+  const product = await Product.updateStock(req.valid.params.id, req.valid.body.stock);
+  if (!product) throw new HttpError(404, "Không tìm thấy sản phẩm");
+  res.json(product);
+}
+
 export async function remove(req, res) {
   const deleted = await Product.remove(req.valid.params.id);
   if (!deleted) throw new HttpError(404, "Không tìm thấy sản phẩm");

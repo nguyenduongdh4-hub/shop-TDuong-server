@@ -51,3 +51,5 @@ shop-TDuong-server/
 
 3. **Kiểm thử API:**
    - Mở tệp `requests.http` bằng extension **REST Client** trong VS Code và bấm `Send Request` trên từng mục.
+   - Lọc sản phẩm: `GET /api/products?keyword=&categoryId=&inStock=true&sort=price_asc&page=1&limit=12`.
+   - Chỉ sửa tồn kho (admin, BTVN Lab 5): `PATCH /api/products/:id/stock` với body `{ "stock": 15 }`.
