@@ -69,6 +69,15 @@ export async function findById(id) {
   return { ...order, items };
 }
 
+export async function findByUser(userId) {
+  const [rows] = await pool.query(
+    `SELECT id, total, status, created_at AS createdAt
+     FROM orders WHERE user_id = ? ORDER BY id DESC`,
+    [userId]
+  );
+  return rows;
+}
+
 // BTVN: danh sách đơn, lọc theo trạng thái nếu có
 export async function findAll({ status }) {
   const [rows] = status

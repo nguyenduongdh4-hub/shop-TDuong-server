@@ -1,6 +1,6 @@
-# ShopTDuong Server – Lab 6 (API trên MySQL: kiểm tra dữ liệu, xử lý lỗi, đặt hàng)
+# ShopTDuong Server – Lab 8 (tài khoản, phân quyền và bảo mật)
 
-Back-end REST API cho cửa hàng bánh ngọt & kẹo thủ công **ShopTDuong** (*học phần Công nghệ lập trình hiện đại – Buổi 5, 6*), đọc/ghi MySQL thật qua `mysql2`, kiểm tra dữ liệu bằng `zod`, đặt hàng trừ tồn kho bằng transaction.
+Back-end REST API cho cửa hàng bánh ngọt & kẹo thủ công **ShopTDuong** (*học phần Công nghệ lập trình hiện đại – Buổi 5, 6*), đọc/ghi MySQL thật qua `mysql2`, kiểm tra dữ liệu bằng `zod`, đặt hàng trừ tồn kho bằng transaction; đăng ký/đăng nhập (bcrypt, JWT), phân quyền khách/admin, helmet và giới hạn số lần đăng nhập.
 
 ## Cấu trúc thư mục
 
@@ -22,10 +22,13 @@ shop-TDuong-server/
 │   │   └── errorHandler.js        # 404 và xử lý lỗi chung (400/404/409/500)
 │   ├── controllers/               # product, category, order
 │   ├── routes/                    # /api/products, /api/categories, /api/orders
+│   ├── middlewares/auth.js        # requireAuth (JWT), requireRole (admin)
+│   ├── scripts/create-admin.js    # Tạo/cập nhật tài khoản admin
 │   ├── utils/HttpError.js         # Lỗi kèm mã HTTP
+│   ├── utils/token.js             # Ký và kiểm tra JWT
 │   ├── app.js                     # Cấu hình Express, routes, middleware lỗi
 │   └── server.js                  # Thử kết nối MySQL rồi mở cổng PORT
-├── .env.example                   # Các biến cần có (PORT, DB_*), không chứa mật khẩu thật
+├── .env.example                   # Các biến cần có (PORT, DB_*, CLIENT_URL, JWT_*), không chứa giá trị thật
 ├── .gitignore
 ├── package.json
 └── requests.http                  # Kịch bản kiểm thử REST Client trong VS Code
@@ -39,8 +42,9 @@ shop-TDuong-server/
 
 2. **Chạy máy chủ Express:**
    ```bash
-   cp .env.example .env   # sửa DB_PASSWORD theo máy (XAMPP để trống)
+   cp .env.example .env   # sửa DB_PASSWORD; JWT_SECRET là chuỗi ngẫu nhiên >= 32 ký tự
    npm install
+   npm run create-admin -- admin@shoptduong.vn MatKhau123 "Quản trị viên"
    npm run dev
    ```
    Terminal in `Đã kết nối MySQL: shoptduong`, server lắng nghe tại `http://localhost:4000`.

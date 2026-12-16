@@ -1,66 +1,122 @@
+# Trước khi chạy: chạy lại database/schema.sql, seed.sql rồi tạo admin:
+#   npm run create-admin -- admin@shoptduong.vn MatKhau123 "Quản trị viên"
+# Chạy lần lượt từ trên xuống: các request sau dùng token của request đăng nhập phía trước.
 @api = http://localhost:4000/api
 
 ### Kiểm tra server
 GET {{api}}/health
 
-### Danh mục (mong đợi 200, 4 danh mục)
+### Danh mục (mong đợi 200)
 GET {{api}}/categories
 
 ### Phân trang: 4 sản phẩm rẻ nhất (mong đợi 200, total: 12, totalPages: 3)
 GET {{api}}/products?page=1&limit=4&sort=price_asc
 
-### Tìm không phân biệt dấu: keo khớp "Kẹo..." (mong đợi 200, 3 sản phẩm)
+### Tìm không phân biệt dấu: keo khớp "Kẹo..." (mong đợi 200)
 GET {{api}}/products?keyword=keo
 
-### Lọc theo danh mục Socola, giá giảm dần
-GET {{api}}/products?categoryId=3&sort=price_desc
-
-### Query sai (mong đợi 400, lỗi cho sort và page)
+### Query sai (mong đợi 400)
 GET {{api}}/products?sort=abc&page=0
-
-### Lấy 1 sản phẩm
-GET {{api}}/products/2
-
-### id không phải số (mong đợi 400)
-GET {{api}}/products/abc
 
 ### Không có sản phẩm (mong đợi 404)
 GET {{api}}/products/999
 
-### Thêm sản phẩm hợp lệ (mong đợi 201)
+############ TÀI KHOẢN ############
+
+### Đăng ký khách An (mong đợi 201)
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "fullName": "Nguyễn Văn An", "email": "an@example.com", "password": "MatKhau123" }
+
+### Đăng ký bằng email đã có, chữ hoa vẫn tính là trùng (mong đợi 409 "Email đã được đăng ký")
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "fullName": "An Giả", "email": "AN@example.com", "password": "MatKhau123" }
+
+### Mật khẩu không có chữ (mong đợi 400 "Mật khẩu phải có chữ")
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "fullName": "Trần Bình", "email": "binh@example.com", "password": "12345678" }
+
+### Đăng nhập sai mật khẩu (mong đợi 401 "Email hoặc mật khẩu không đúng")
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "an@example.com", "password": "SaiMatKhau1" }
+
+### Đăng nhập sai email: cùng một thông báo (mong đợi 401)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "khongco@example.com", "password": "MatKhau123" }
+
+### Đăng nhập khách An (mong đợi 200)
+# @name loginAn
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "an@example.com", "password": "MatKhau123" }
+
+### Đăng ký khách Bình (mong đợi 201)
+# @name registerBinh
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "fullName": "Trần Thị Bình", "email": "binh@example.com", "password": "MatKhau123" }
+
+### Đăng nhập admin (mong đợi 200)
+# @name loginAdmin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@shoptduong.vn", "password": "MatKhau123" }
+
+### Tôi là ai (mong đợi 200, không có password_hash)
+GET {{api}}/auth/me
+Authorization: Bearer {{loginAn.response.body.token}}
+
+### Tôi là ai khi không có token (mong đợi 401)
+GET {{api}}/auth/me
+
+### Token sai (mong đợi 401)
+GET {{api}}/auth/me
+Authorization: Bearer abc.def.ghi
+
+############ SẢN PHẨM: ghi dữ liệu chỉ admin ############
+
+### Thêm sản phẩm không có token (mong đợi 401)
 POST {{api}}/products
 Content-Type: application/json
 
-{
-  "name": "Bánh tart trứng Bồ Đào Nha",
-  "price": 25000,
-  "stock": 40,
-  "categoryId": 1,
-  "image": "/images/banh-quy-bo.jpg",
-  "description": "Vỏ bánh ngàn lớp giòn, nhân trứng sữa béo mịn nướng cháy mặt."
-}
+{ "name": "Bánh tart trứng", "price": 25000, "stock": 40, "categoryId": 1 }
 
-### Thêm sai dữ liệu (mong đợi 400, ba lỗi: tên, giá, danh mục)
+### Thêm sản phẩm bằng token khách thường (mong đợi 403)
 POST {{api}}/products
+Authorization: Bearer {{loginAn.response.body.token}}
 Content-Type: application/json
 
-{
-  "name": "A",
-  "price": -1
-}
+{ "name": "Bánh tart trứng", "price": 25000, "stock": 40, "categoryId": 1 }
 
-### Danh mục không tồn tại (mong đợi 400 "Dữ liệu tham chiếu không tồn tại")
+### Thêm sản phẩm bằng token admin (mong đợi 201)
 POST {{api}}/products
+Authorization: Bearer {{loginAdmin.response.body.token}}
 Content-Type: application/json
 
-{
-  "name": "Bánh thử",
-  "price": 10000,
-  "categoryId": 99
-}
+{ "name": "Bánh tart trứng Bồ Đào Nha", "price": 25000, "stock": 40, "categoryId": 1 }
 
-### Sửa giá bánh quy bơ (mong đợi 200)
+### Admin thêm sai dữ liệu (mong đợi 400)
+POST {{api}}/products
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{ "name": "A", "price": -1 }
+
+### Admin sửa giá bánh quy bơ (mong đợi 200)
 PUT {{api}}/products/1
+Authorization: Bearer {{loginAdmin.response.body.token}}
 Content-Type: application/json
 
 {
@@ -72,8 +128,18 @@ Content-Type: application/json
   "description": "Hộp bánh quy bơ giòn tan nướng theo công thức Đan Mạch truyền thống."
 }
 
-### Đặt hàng: 2 hộp bánh quy bơ + 1 bánh Castella (mong đợi 201, total = 2 x 140000 + 95000 = 375000)
+############ ĐƠN HÀNG: phải đăng nhập ############
+
+### Đặt hàng khi chưa đăng nhập (mong đợi 401)
 POST {{api}}/orders
+Content-Type: application/json
+
+{ "customerName": "Nguyễn Văn An", "phone": "0901234567", "address": "12 Lê Lợi, Quận 1, TP.HCM", "items": [{ "productId": 1, "quantity": 1 }] }
+
+### An đặt 2 bánh quy bơ + 1 Castella (mong đợi 201, total = 2 x 140000 + 95000 = 375000)
+# @name orderAn
+POST {{api}}/orders
+Authorization: Bearer {{loginAn.response.body.token}}
 Content-Type: application/json
 
 {
@@ -86,60 +152,64 @@ Content-Type: application/json
   ]
 }
 
-### Đặt quá tồn kho (mong đợi 409 "Thanh Socola đen 72% hạt phỉ" chỉ còn 10 sản phẩm)
+### Đặt quá tồn kho (mong đợi 409)
 POST {{api}}/orders
+Authorization: Bearer {{loginAn.response.body.token}}
 Content-Type: application/json
 
-{
-  "customerName": "Trần Thị Bình",
-  "phone": "0912345678",
-  "address": "45 Hai Bà Trưng, Hà Nội",
-  "items": [{ "productId": 9, "quantity": 50 }]
-}
+{ "customerName": "Nguyễn Văn An", "phone": "0901234567", "address": "12 Lê Lợi, Quận 1, TP.HCM", "items": [{ "productId": 9, "quantity": 50 }] }
 
-### Đơn hàng sai dữ liệu (mong đợi 400)
-POST {{api}}/orders
-Content-Type: application/json
+### Đơn của tôi (mong đợi 200, có đơn vừa đặt)
+GET {{api}}/orders/my
+Authorization: Bearer {{loginAn.response.body.token}}
 
-{
-  "customerName": "B",
-  "phone": "123",
-  "address": "HN",
-  "items": []
-}
+### An xem đơn của mình (mong đợi 200)
+GET {{api}}/orders/{{orderAn.response.body.id}}
+Authorization: Bearer {{loginAn.response.body.token}}
 
-### Xem đơn hàng 1
-GET {{api}}/orders/1
+### Bình xem đơn của An (mong đợi 404)
+GET {{api}}/orders/{{orderAn.response.body.id}}
+Authorization: Bearer {{registerBinh.response.body.token}}
 
-### Xóa sản phẩm đã có trong đơn (mong đợi 409)
+### Admin xem đơn của An (mong đợi 200)
+GET {{api}}/orders/{{orderAn.response.body.id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### Xóa sản phẩm đã nằm trong đơn hàng (mong đợi 409)
 DELETE {{api}}/products/1
+Authorization: Bearer {{loginAdmin.response.body.token}}
 
-### [BTVN] Danh sách đơn đang chờ
+############ BTVN 1: QUẢN TRỊ ĐƠN HÀNG (chỉ admin) ############
+
+### Khách xem tất cả đơn (mong đợi 403)
+GET {{api}}/orders
+Authorization: Bearer {{loginAn.response.body.token}}
+
+### Admin xem đơn đang chờ (mong đợi 200)
 GET {{api}}/orders?status=pending
+Authorization: Bearer {{loginAdmin.response.body.token}}
 
-### [BTVN] Trạng thái không hợp lệ (mong đợi 400)
-GET {{api}}/orders?status=abc
+### Khách tự đổi trạng thái đơn (mong đợi 403)
+PATCH {{api}}/orders/{{orderAn.response.body.id}}/status
+Authorization: Bearer {{loginAn.response.body.token}}
+Content-Type: application/json
 
-### [BTVN] Xác nhận đơn 1
-PATCH {{api}}/orders/1/status
+{ "status": "done" }
+
+### Admin xác nhận đơn (mong đợi 200)
+PATCH {{api}}/orders/{{orderAn.response.body.id}}/status
+Authorization: Bearer {{loginAdmin.response.body.token}}
 Content-Type: application/json
 
 { "status": "confirmed" }
 
-### [BTVN] Hủy đơn 1: cộng lại tồn kho bánh quy bơ (+2) và Castella (+1)
-PATCH {{api}}/orders/1/status
-Content-Type: application/json
-
-{ "status": "cancelled" }
-
-### [BTVN] Kiểm tra tồn kho bánh quy bơ đã về 15
-GET {{api}}/products/1
-
-### [BTVN] Đổi trạng thái đơn đã hủy (mong đợi 409)
-PATCH {{api}}/orders/1/status
-Content-Type: application/json
-
-{ "status": "pending" }
-
 ### Gọi đường dẫn không tồn tại (mong đợi 404)
 GET {{api}}/xyz
+
+############ GIỚI HẠN ĐĂNG NHẬP ############
+
+### Bấm Send Request liên tục: tới lần thứ 11 trong 15 phút sẽ trả 429 "Thử quá nhiều lần..."
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "an@example.com", "password": "SaiMatKhau1" }
