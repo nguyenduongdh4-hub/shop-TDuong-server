@@ -53,3 +53,23 @@ shop-TDuong-server/
    - Mở tệp `requests.http` bằng extension **REST Client** trong VS Code và bấm `Send Request` trên từng mục.
    - Lọc sản phẩm: `GET /api/products?keyword=&categoryId=&inStock=true&sort=price_asc&page=1&limit=12`.
    - Chỉ sửa tồn kho (admin, BTVN Lab 5): `PATCH /api/products/:id/stock` với body `{ "stock": 15 }`.
+   - Đổi mật khẩu (đã đăng nhập, BTVN Lab 8): `PUT /api/auth/password` với body `{ "oldPassword": "...", "newPassword": "..." }`. Sai mật khẩu cũ trả 400; mật khẩu mới phải đủ 8 ký tự, có chữ và số, khác mật khẩu cũ.
+
+## Kiểm tra thư viện (BTVN Lab 8)
+
+Chạy ngày 17/12/2026 bằng npm 11.17.0, Node.js 24.19.0:
+
+```bash
+npm audit
+```
+
+| Repo | Số gói đã quét | Kết quả |
+|---|---|---|
+| shop-TDuong-server (back-end) | 95 | `found 0 vulnerabilities` |
+| shop-TDuong (front-end) | 126 | `found 0 vulnerabilities` |
+
+Cách xử lý:
+
+- Lần này không có lỗ hổng nào nên không phải sửa gì.
+- `npm outdated` chỉ báo mysql2 có bản vá nhỏ 3.27.0, không liên quan bảo mật, nên giữ nguyên.
+- Khi `npm audit` báo lỗi: chạy `npm audit fix` (không dùng `--force` vì có thể nâng bản chính làm hỏng code), rồi chạy lại toàn bộ `requests.http` để chắc API vẫn đúng.

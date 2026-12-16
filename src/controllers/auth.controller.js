@@ -29,3 +29,16 @@ export async function login(req, res) {
 export async function me(req, res) {
   res.json(req.user);
 }
+
+// BTVN Lab 8: kiểm tra mật khẩu cũ bằng bcrypt.compare rồi mới lưu mật khẩu mới
+// shortcut: token cũ vẫn dùng được tới khi hết hạn (JWT không thu hồi được); cần thì thêm cột password_changed_at và so với iat
+export async function changePassword(req, res) {
+  const { oldPassword, newPassword } = req.valid.body;
+  const hash = await User.findPasswordHash(req.user.id);
+  // 400 chứ không 401: 401 sẽ làm front-end tự đăng xuất người dùng
+  if (!(await bcrypt.compare(oldPassword, hash))) {
+    throw new HttpError(400, "Mật khẩu cũ không đúng");
+  }
+  await User.updatePassword(req.user.id, await bcrypt.hash(newPassword, SALT_ROUNDS));
+  res.json({ message: "Đổi mật khẩu thành công" });
+}

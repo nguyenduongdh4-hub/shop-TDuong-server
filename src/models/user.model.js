@@ -23,3 +23,12 @@ export async function create({ fullName, email, passwordHash, role = "customer" 
   );
   return findById(result.insertId);
 }
+
+export async function findPasswordHash(id) {
+  const [rows] = await pool.query("SELECT password_hash AS passwordHash FROM users WHERE id = ?", [id]);
+  return rows[0]?.passwordHash;
+}
+
+export async function updatePassword(id, passwordHash) {
+  await pool.query("UPDATE users SET password_hash = ? WHERE id = ?", [passwordHash, id]);
+}
